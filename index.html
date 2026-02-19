@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIME — Carbon Intelligence & Monetization Engine</title>
+    <meta name="description"
+        content="AI-Powered Carbon Management for Petroleum Operations. Integrating XGBoost, Isolation Forest, and Random Forest models for emission prediction, anomaly detection, and carbon utilization strategy.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Refinery silhouette background -->
+    <div class="refinery-bg" aria-hidden="true"></div>
+
+    <!-- Particle canvas -->
+    <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+    <!-- Scan line effect -->
+    <div class="scan-line" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-inner">
+            <div class="brand-block">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="22" stroke="url(#logoGrad)" stroke-width="2.5" fill="none" />
+                        <path d="M24 8 L24 40 M14 14 L34 34 M14 34 L34 14 M8 24 L40 24" stroke="url(#logoGrad)"
+                            stroke-width="1.5" opacity="0.3" />
+                        <circle cx="24" cy="24" r="8" fill="url(#logoGrad)" opacity="0.15" />
+                        <circle cx="24" cy="24" r="4" fill="url(#logoGrad)" />
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48">
+                                <stop offset="0%" stop-color="#00f0ff" />
+                                <stop offset="100%" stop-color="#39ff14" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>CIME</h1>
+                    <p class="brand-full">Carbon Intelligence & Monetization Engine</p>
+                </div>
+            </div>
+            <div class="header-tagline">
+                <p class="tagline-main">AI-Powered Carbon Management for Petroleum Operations</p>
+                <p class="tagline-sub">Redefining Emission to Opportunity</p>
+            </div>
+            <div class="header-status">
+                <span class="status-dot"></span>
+                <span class="status-text">System Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <!-- KPI Cards -->
+        <section id="kpi-section" class="section">
+            <div class="kpi-grid kpi-grid-5">
+                <div class="kpi-card" id="kpi-co2">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M2 12h20M5.5 5.5l13 13M18.5 5.5l-13 13" />
+                        </svg>
+                    </div>
+                    <div class="kpi-label">Predicted CO₂</div>
+                    <div class="kpi-value" id="kpi-co2-value">—</div>
+                    <div class="kpi-unit">MT CO₂</div>
+                    <div class="kpi-glow kpi-glow-cyan"></div>
+                </div>
+                <div class="kpi-card" id="kpi-anomaly">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                    </div>
+                    <div class="kpi-label">Anomaly Status</div>
+                    <div class="kpi-value" id="kpi-anomaly-value">—</div>
+                    <div class="kpi-unit" id="kpi-anomaly-sub">Methane</div>
+                    <div class="kpi-glow kpi-glow-green"></div>
+                </div>
+                <div class="kpi-card" id="kpi-risk">
+                    <div class="kpi-icon kpi-icon-risk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg>
+                    </div>
+                    <div class="kpi-label">Risk Index</div>
+                    <div class="kpi-value" id="kpi-risk-value">—</div>
+                    <div class="kpi-unit" id="kpi-risk-category">Operational Risk</div>
+                    <div class="kpi-glow kpi-glow-red"></div>
+                </div>
+                <div class="kpi-card" id="kpi-strategy">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                    </div>
+                    <div class="kpi-label">Recommended Strategy</div>
+                    <div class="kpi-value" id="kpi-strategy-value">—</div>
+                    <div class="kpi-unit">Carbon Utilization</div>
+                    <div class="kpi-glow kpi-glow-purple"></div>
+                </div>
+                <div class="kpi-card" id="kpi-accuracy">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                    </div>
+                    <div class="kpi-label">Model Accuracy</div>
+                    <div class="kpi-value" id="kpi-accuracy-value">—</div>
+                    <div class="kpi-unit">Combined Score</div>
+                    <div class="kpi-glow kpi-glow-gold"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Operational Risk Index -->
+        <section id="risk-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-red">RISK ENGINE</div>
+                <h2>Operational Risk Index</h2>
+                <span class="section-tag section-tag-red">Composite Score</span>
+            </div>
+            <div class="model-grid model-grid-risk">
+                <div class="glass-panel risk-gauge-panel">
+                    <h3>Real-Time Risk Assessment</h3>
+                    <div class="risk-gauge-container">
+                        <svg viewBox="0 0 200 130" id="risk-gauge-svg" class="risk-gauge-svg">
+                            <!-- Background arc -->
+                            <path d="M 20 120 A 80 80 0 0 1 180 120" fill="none" stroke="rgba(255,255,255,0.06)"
+                                stroke-width="14" stroke-linecap="round" />
+                            <!-- Color gradient arcs -->
+                            <path d="M 20 120 A 80 80 0 0 1 180 120" fill="none" stroke="url(#riskGaugeGrad)"
+                                stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"
+                                id="risk-gauge-fill" />
+                            <!-- Tick marks -->
+                            <line x1="20" y1="120" x2="28" y2="115" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                            <line x1="55" y1="53" x2="61" y2="58" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                            <line x1="100" y1="40" x2="100" y2="48" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                            <line x1="145" y1="53" x2="139" y2="58" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                            <line x1="180" y1="120" x2="172" y2="115" stroke="rgba(255,255,255,0.15)"
+                                stroke-width="1" />
+                            <!-- Labels -->
+                            <text x="18" y="135" fill="rgba(255,255,255,0.3)" font-size="7"
+                                text-anchor="middle">0</text>
+                            <text x="55" y="46" fill="rgba(255,255,255,0.3)" font-size="7"
+                                text-anchor="middle">25</text>
+                            <text x="100" y="33" fill="rgba(255,255,255,0.3)" font-size="7"
+                                text-anchor="middle">50</text>
+                            <text x="145" y="46" fill="rgba(255,255,255,0.3)" font-size="7"
+                                text-anchor="middle">75</text>
+                            <text x="182" y="135" fill="rgba(255,255,255,0.3)" font-size="7"
+                                text-anchor="middle">100</text>
+                            <!-- Center value -->
+                            <text x="100" y="95" text-anchor="middle" fill="#fff" font-size="28" font-weight="800"
+                                id="risk-score-text">—</text>
+                            <text x="100" y="112" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9"
+                                font-weight="600" id="risk-category-text">CALCULATING</text>
+                            <!-- Needle -->
+                            <line x1="100" y1="120" x2="100" y2="55" stroke="#fff" stroke-width="2"
+                                stroke-linecap="round" id="risk-needle" transform="rotate(-90 100 120)" />
+                            <circle cx="100" cy="120" r="5" fill="rgba(255,255,255,0.9)" />
+                            <circle cx="100" cy="120" r="3" fill="var(--bg-primary)" />
+                            <defs>
+                                <linearGradient id="riskGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#39ff14" />
+                                    <stop offset="35%" stop-color="#fbbf24" />
+                                    <stop offset="65%" stop-color="#ff8800" />
+                                    <stop offset="100%" stop-color="#ff0044" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <div class="glass-panel risk-breakdown-panel">
+                    <h3>Risk Composition Breakdown</h3>
+                    <div class="risk-factors">
+                        <div class="risk-factor">
+                            <div class="risk-factor-header">
+                                <span class="risk-factor-label">CO₂ Emission Level</span>
+                                <span class="risk-factor-value" id="risk-co2-score">0</span>
+                            </div>
+                            <div class="risk-bar-track">
+                                <div class="risk-bar-fill risk-bar-cyan" id="risk-co2-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="risk-factor-detail">Weight: 40% — Based on predicted CO₂ vs threshold</span>
+                        </div>
+                        <div class="risk-factor">
+                            <div class="risk-factor-header">
+                                <span class="risk-factor-label">Methane Anomaly Status</span>
+                                <span class="risk-factor-value" id="risk-methane-score">0</span>
+                            </div>
+                            <div class="risk-bar-track">
+                                <div class="risk-bar-fill risk-bar-red" id="risk-methane-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="risk-factor-detail">Weight: 35% — Anomaly = high risk, Normal = low</span>
+                        </div>
+                        <div class="risk-factor">
+                            <div class="risk-factor-header">
+                                <span class="risk-factor-label">Emission Growth Trend</span>
+                                <span class="risk-factor-value" id="risk-trend-score">0</span>
+                            </div>
+                            <div class="risk-bar-track">
+                                <div class="risk-bar-fill risk-bar-gold" id="risk-trend-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="risk-factor-detail">Weight: 25% — YoY growth rate analysis</span>
+                        </div>
+                    </div>
+                    <div class="risk-recommendation" id="risk-recommendation">
+                        <div class="risk-rec-icon">📋</div>
+                        <div class="risk-rec-text">Run all models to generate operational risk assessment.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model 1: CO₂ Emission Prediction -->
+        <section id="model1-section" class="section">
+            <div class="section-header">
+                <div class="section-badge">MODEL 1</div>
+                <h2>CO₂ Emission Prediction</h2>
+                <span class="section-tag">XGBoost Regressor</span>
+            </div>
+            <div class="model-grid">
+                <div class="glass-panel input-panel">
+                    <h3>Input Parameters</h3>
+                    <div class="input-group">
+                        <label for="input-oil-co2">Oil CO₂ (MT)</label>
+                        <input type="number" id="input-oil-co2" value="250" step="10" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-oil-co2"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-gas-co2">Gas CO₂ (MT)</label>
+                        <input type="number" id="input-gas-co2" value="180" step="10" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-gas-co2"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-flaring-co2">Flaring CO₂ (MT)</label>
+                        <input type="number" id="input-flaring-co2" value="30" step="5" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-flaring-co2"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-energy">Primary Energy Consumption (EJ)</label>
+                        <input type="number" id="input-energy" value="500" step="10" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-energy"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-gdp">GDP (Billion USD)</label>
+                        <input type="number" id="input-gdp" value="3200" step="100" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-gdp"></div>
+                        </div>
+                    </div>
+                    <button id="btn-predict-co2" class="btn-primary">
+                        <span class="btn-icon">🧠</span>
+                        Run XGBoost Prediction
+                    </button>
+                </div>
+
+                <div class="glass-panel result-panel">
+                    <h3>Prediction Output</h3>
+                    <div class="result-display" id="co2-result-display">
+                        <div class="result-big-number" id="co2-predicted">—</div>
+                        <div class="result-label">Predicted Total CO₂ Emissions (MT)</div>
+                    </div>
+                    <div class="metrics-row">
+                        <div class="metric-badge metric-good">
+                            <span class="metric-label">R² Score</span>
+                            <span class="metric-value">0.989</span>
+                        </div>
+                        <div class="metric-badge metric-warn">
+                            <span class="metric-label">RMSE</span>
+                            <span class="metric-value">140.98</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="formula-label">Regression Model</span>
+                        <code>CO₂ ≈ f(oil_co2, gas_co2, flaring_co2, energy, gdp)</code>
+                    </div>
+                </div>
+
+                <div class="glass-panel chart-panel">
+                    <h3>Feature Importance</h3>
+                    <div class="chart-container">
+                        <canvas id="featureImportanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model 2: Methane Anomaly Detection -->
+        <section id="model2-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-red">MODEL 2</div>
+                <h2>Methane Anomaly Detection</h2>
+                <span class="section-tag section-tag-red">Isolation Forest</span>
+            </div>
+            <div class="model-grid model-grid-2col">
+                <div class="glass-panel input-panel">
+                    <h3>Input Parameter</h3>
+                    <div class="input-group">
+                        <label for="input-methane">Methane Emission Value (ppm)</label>
+                        <input type="number" id="input-methane" value="1.8" step="0.1" min="0">
+                        <div class="input-slider-track">
+                            <div class="input-slider-fill" data-for="input-methane"></div>
+                        </div>
+                    </div>
+                    <button id="btn-detect-anomaly" class="btn-primary btn-red">
+                        <span class="btn-icon">🚨</span>
+                        Run Anomaly Detection
+                    </button>
+                    <div class="detection-logic-box">
+                        <h4>Detection Logic</h4>
+                        <p>Isolation Forest detects outliers based on decision path isolation. Anomalous points require
+                            fewer splits to isolate, resulting in shorter average path lengths.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel result-panel">
+                    <h3>Detection Result</h3>
+                    <div class="anomaly-result" id="anomaly-result">
+                        <div class="anomaly-status-icon" id="anomaly-icon">
+                            <svg viewBox="0 0 120 120" id="anomaly-gauge-svg">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.05)"
+                                    stroke-width="8" />
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="url(#gaugeGrad)" stroke-width="8"
+                                    stroke-dasharray="327" stroke-dashoffset="327" stroke-linecap="round" id="gauge-arc"
+                                    transform="rotate(-90 60 60)" />
+                                <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="14" font-weight="700"
+                                    id="gauge-label">—</text>
+                                <text x="60" y="72" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9"
+                                    id="gauge-sub">Status</text>
+                                <defs>
+                                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#39ff14" />
+                                        <stop offset="50%" stop-color="#ffaa00" />
+                                        <stop offset="100%" stop-color="#ff0044" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="anomaly-text">
+                            <div class="anomaly-status" id="anomaly-status-text">Awaiting Input</div>
+                            <div class="anomaly-description" id="anomaly-desc">Enter methane value and run detection
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model 3: Carbon Utilization Strategy -->
+        <section id="model3-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-gold">MODEL 3</div>
+                <h2>Carbon Utilization Strategy</h2>
+                <span class="section-tag section-tag-gold">Random Forest Classifier</span>
+            </div>
+            <div class="model-grid model-grid-2col">
+                <div class="glass-panel input-panel">
+                    <h3>Input Parameters</h3>
+                    <div class="input-row-2col">
+                        <div class="input-group">
+                            <label for="input-strat-co2">CO₂ (MT)</label>
+                            <input type="number" id="input-strat-co2" value="450" step="10" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-strat-energy">Energy (EJ)</label>
+                            <input type="number" id="input-strat-energy" value="500" step="10" min="0">
+                        </div>
+                    </div>
+                    <div class="input-row-2col">
+                        <div class="input-group">
+                            <label for="input-strat-gdp">GDP (B USD)</label>
+                            <input type="number" id="input-strat-gdp" value="3200" step="100" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-strat-oil">Oil CO₂ (MT)</label>
+                            <input type="number" id="input-strat-oil" value="250" step="10" min="0">
+                        </div>
+                    </div>
+                    <div class="input-row-2col">
+                        <div class="input-group">
+                            <label for="input-strat-gas">Gas CO₂ (MT)</label>
+                            <input type="number" id="input-strat-gas" value="180" step="10" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-strat-flaring">Flaring CO₂ (MT)</label>
+                            <input type="number" id="input-strat-flaring" value="30" step="5" min="0">
+                        </div>
+                    </div>
+                    <button id="btn-classify" class="btn-primary btn-gold">
+                        <span class="btn-icon">💰</span>
+                        Classify Strategy
+                    </button>
+                </div>
+
+                <div class="glass-panel result-panel">
+                    <h3>Strategy Portfolio — Ranked by Suitability</h3>
+                    <div class="strategy-portfolio" id="strategy-portfolio">
+                        <!-- Primary recommendation -->
+                        <div class="strat-primary" id="strat-primary-card">
+                            <div class="strat-primary-badge">🏆 PRIMARY RECOMMENDATION</div>
+                            <div class="strat-primary-body">
+                                <div class="strat-primary-icon" id="strat-primary-icon">💡</div>
+                                <div class="strat-primary-info">
+                                    <div class="strat-primary-name" id="strat-primary-name">Awaiting Classification
+                                    </div>
+                                    <div class="strat-primary-conf">
+                                        <div class="strat-conf-bar-track">
+                                            <div class="strat-conf-bar-fill" id="strat-primary-bar" style="width: 0%">
+                                            </div>
+                                        </div>
+                                        <span class="strat-conf-pct" id="strat-primary-pct">0%</span>
+                                    </div>
+                                    <div class="strat-primary-desc" id="strat-primary-desc">Enter parameters and run the
+                                        classifier to receive AI-powered carbon utilization recommendations.</div>
+                                </div>
+                            </div>
+                            <div class="strat-primary-glow" id="strat-primary-glow"></div>
+                        </div>
+
+                        <!-- Secondary strategies -->
+                        <div class="strat-alternatives">
+                            <div class="strat-alt-label">ALTERNATIVE PATHWAYS</div>
+                            <div class="strat-alt-grid" id="strat-alt-grid">
+                                <div class="strat-alt-card" id="strat-alt-0">
+                                    <div class="strat-alt-rank">#2</div>
+                                    <div class="strat-alt-icon">—</div>
+                                    <div class="strat-alt-name">—</div>
+                                    <div class="strat-alt-conf-wrap">
+                                        <div class="strat-alt-conf-track">
+                                            <div class="strat-alt-conf-fill" style="width:0%"></div>
+                                        </div>
+                                        <span class="strat-alt-pct">0%</span>
+                                    </div>
+                                </div>
+                                <div class="strat-alt-card" id="strat-alt-1">
+                                    <div class="strat-alt-rank">#3</div>
+                                    <div class="strat-alt-icon">—</div>
+                                    <div class="strat-alt-name">—</div>
+                                    <div class="strat-alt-conf-wrap">
+                                        <div class="strat-alt-conf-track">
+                                            <div class="strat-alt-conf-fill" style="width:0%"></div>
+                                        </div>
+                                        <span class="strat-alt-pct">0%</span>
+                                    </div>
+                                </div>
+                                <div class="strat-alt-card" id="strat-alt-2">
+                                    <div class="strat-alt-rank">#4</div>
+                                    <div class="strat-alt-icon">—</div>
+                                    <div class="strat-alt-name">—</div>
+                                    <div class="strat-alt-conf-wrap">
+                                        <div class="strat-alt-conf-track">
+                                            <div class="strat-alt-conf-fill" style="width:0%"></div>
+                                        </div>
+                                        <span class="strat-alt-pct">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metrics-row" style="margin-top: 1rem;">
+                        <div class="metric-badge metric-gold">
+                            <span class="metric-label">Model Accuracy</span>
+                            <span class="metric-value">100%</span>
+                        </div>
+                        <div class="metric-badge metric-cyan" id="strat-method-badge">
+                            <span class="metric-label">Method</span>
+                            <span class="metric-value">Random Forest (100 Trees)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scenario Simulation Mode -->
+        <section id="scenario-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-cyan">SIMULATION</div>
+                <h2>Scenario Simulation Mode</h2>
+                <span class="section-tag">Decision Support Tool</span>
+            </div>
+            <div class="glass-panel scenario-panel">
+                <div class="scenario-grid">
+                    <div class="scenario-toggle-block">
+                        <div class="scenario-toggle-header">
+                            <span class="scenario-icon">🔬</span>
+                            <div>
+                                <h4>Simulate 5% Flaring Reduction</h4>
+                                <p>Apply a hypothetical 5% reduction to flaring CO₂ and observe cascading impact across
+                                    all models.</p>
+                            </div>
+                        </div>
+                        <label class="toggle-switch" for="scenario-flaring-toggle">
+                            <input type="checkbox" id="scenario-flaring-toggle">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label" id="scenario-label">Disabled</span>
+                        </label>
+                    </div>
+                    <div class="scenario-impact-cards">
+                        <div class="scenario-card">
+                            <div class="scenario-card-label">Original Flaring CO₂</div>
+                            <div class="scenario-card-value" id="scenario-original">30.0 MT</div>
+                        </div>
+                        <div class="scenario-card scenario-card-arrow">
+                            <div class="scenario-arrow">→</div>
+                        </div>
+                        <div class="scenario-card scenario-card-highlight">
+                            <div class="scenario-card-label">Simulated Flaring CO₂</div>
+                            <div class="scenario-card-value" id="scenario-simulated">—</div>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="scenario-card-label">CO₂ Delta</div>
+                            <div class="scenario-card-value scenario-delta" id="scenario-delta">—</div>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="scenario-card-label">New Strategy</div>
+                            <div class="scenario-card-value" id="scenario-strategy">—</div>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="scenario-card-label">Savings Unlocked</div>
+                            <div class="scenario-card-value scenario-savings" id="scenario-savings">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Emission Trend Chart -->
+        <section id="trends-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-cyan">ANALYTICS</div>
+                <h2>Emission Trend Analysis</h2>
+                <span class="section-tag">Historical Simulation</span>
+            </div>
+            <div class="glass-panel chart-panel-wide">
+                <div class="chart-container chart-container-wide">
+                    <canvas id="emissionTrendChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- CCUS Value Chain Pipeline -->
+        <section id="ccus-pipeline-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-green">CCUS</div>
+                <h2>Emission to Utilization Pipeline</h2>
+                <span class="section-tag">Carbon Capture, Utilization & Storage</span>
+            </div>
+            <div class="glass-panel ccus-pipeline-panel">
+                <div class="pipeline-flow">
+                    <!-- Stage 1: Emission Source -->
+                    <div class="pipeline-stage" id="pipe-stage-emission">
+                        <div class="pipeline-stage-icon pipeline-icon-red">🏭</div>
+                        <div class="pipeline-stage-title">Emission Source</div>
+                        <div class="pipeline-stage-detail">Refinery flue gas, FCC units, hydrogen plants</div>
+                        <div class="pipeline-stage-metric">
+                            <span class="pipeline-metric-value" id="pipe-emission-val">—</span>
+                            <span class="pipeline-metric-unit">MT CO₂/yr</span>
+                        </div>
+                    </div>
+                    <div class="pipeline-connector">
+                        <div class="pipeline-arrow-line"></div>
+                        <div class="pipeline-arrow-particles"></div>
+                        <div class="pipeline-arrow-head">▸</div>
+                    </div>
+                    <!-- Stage 2: Capture -->
+                    <div class="pipeline-stage" id="pipe-stage-capture">
+                        <div class="pipeline-stage-icon pipeline-icon-cyan">🧪</div>
+                        <div class="pipeline-stage-title">CO₂ Capture</div>
+                        <div class="pipeline-stage-detail">Amine scrubbing, membrane separation, DAC</div>
+                        <div class="pipeline-stage-metric">
+                            <span class="pipeline-metric-value" id="pipe-capture-val">90%</span>
+                            <span class="pipeline-metric-unit">Capture Rate</span>
+                        </div>
+                    </div>
+                    <div class="pipeline-connector">
+                        <div class="pipeline-arrow-line"></div>
+                        <div class="pipeline-arrow-particles"></div>
+                        <div class="pipeline-arrow-head">▸</div>
+                    </div>
+                    <!-- Stage 3: Transport -->
+                    <div class="pipeline-stage" id="pipe-stage-transport">
+                        <div class="pipeline-stage-icon pipeline-icon-purple">🚛</div>
+                        <div class="pipeline-stage-title">Transport</div>
+                        <div class="pipeline-stage-detail">Supercritical CO₂ pipeline at 100-150 bar</div>
+                        <div class="pipeline-stage-metric">
+                            <span class="pipeline-metric-value" id="pipe-transport-val">—</span>
+                            <span class="pipeline-metric-unit">MT Transported</span>
+                        </div>
+                    </div>
+                    <div class="pipeline-connector">
+                        <div class="pipeline-arrow-line"></div>
+                        <div class="pipeline-arrow-particles"></div>
+                        <div class="pipeline-arrow-head">▸</div>
+                    </div>
+                    <!-- Stage 4: Utilization -->
+                    <div class="pipeline-stage pipeline-stage-highlight" id="pipe-stage-utilize">
+                        <div class="pipeline-stage-icon pipeline-icon-gold">💎</div>
+                        <div class="pipeline-stage-title">Utilization</div>
+                        <div class="pipeline-stage-detail" id="pipe-utilize-detail">EOR, Methanol, Urea, Carbon Credits
+                        </div>
+                        <div class="pipeline-stage-metric">
+                            <span class="pipeline-metric-value pipeline-metric-gold" id="pipe-utilize-val">—</span>
+                            <span class="pipeline-metric-unit">₹ Cr Revenue</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pipeline summary bar -->
+                <div class="pipeline-summary">
+                    <div class="pipeline-summary-item">
+                        <span class="pipeline-summary-label">Total Captured</span>
+                        <span class="pipeline-summary-value" id="pipe-total-captured">— MT</span>
+                    </div>
+                    <div class="pipeline-summary-item">
+                        <span class="pipeline-summary-label">Utilization Rate</span>
+                        <span class="pipeline-summary-value" id="pipe-util-rate">— %</span>
+                    </div>
+                    <div class="pipeline-summary-item">
+                        <span class="pipeline-summary-label">Net Sequestered</span>
+                        <span class="pipeline-summary-value" id="pipe-net-seq">— MT</span>
+                    </div>
+                    <div class="pipeline-summary-item">
+                        <span class="pipeline-summary-label">Economic Value</span>
+                        <span class="pipeline-summary-value pipeline-val-gold" id="pipe-econ-val">₹ — Cr</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Energy Value Chain Emission Breakdown -->
+        <section id="valuechain-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-purple">VALUE CHAIN</div>
+                <h2>Emission Across the Energy Value Chain</h2>
+                <span class="section-tag section-tag-purple">Upstream · Midstream · Downstream</span>
+            </div>
+            <div class="valuechain-grid">
+                <!-- Upstream -->
+                <div class="glass-panel valuechain-card">
+                    <div class="vc-header">
+                        <div class="vc-icon vc-icon-upstream">⛏️</div>
+                        <div>
+                            <h3 class="vc-title">Upstream</h3>
+                            <p class="vc-subtitle">Exploration & Production</p>
+                        </div>
+                    </div>
+                    <div class="vc-emissions-bar">
+                        <div class="vc-bar-track">
+                            <div class="vc-bar-fill vc-bar-cyan" id="vc-upstream-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="vc-pct" id="vc-upstream-pct">0%</span>
+                    </div>
+                    <div class="vc-value" id="vc-upstream-val">— MT CO₂</div>
+                    <div class="vc-details">
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-cyan"></span> Drilling & Well Ops</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-cyan"></span> Flaring & Venting</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-cyan"></span> Fugitive Methane</div>
+                    </div>
+                    <div class="vc-reduction">
+                        <span class="vc-reduction-label">Reduction Potential</span>
+                        <span class="vc-reduction-value" id="vc-upstream-red">15-25%</span>
+                    </div>
+                </div>
+                <!-- Midstream -->
+                <div class="glass-panel valuechain-card">
+                    <div class="vc-header">
+                        <div class="vc-icon vc-icon-midstream">🔗</div>
+                        <div>
+                            <h3 class="vc-title">Midstream</h3>
+                            <p class="vc-subtitle">Transport & Storage</p>
+                        </div>
+                    </div>
+                    <div class="vc-emissions-bar">
+                        <div class="vc-bar-track">
+                            <div class="vc-bar-fill vc-bar-purple" id="vc-midstream-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="vc-pct" id="vc-midstream-pct">0%</span>
+                    </div>
+                    <div class="vc-value" id="vc-midstream-val">— MT CO₂</div>
+                    <div class="vc-details">
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-purple"></span> Pipeline Pumping</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-purple"></span> LNG Liquefaction</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-purple"></span> Terminal Operations</div>
+                    </div>
+                    <div class="vc-reduction">
+                        <span class="vc-reduction-label">Reduction Potential</span>
+                        <span class="vc-reduction-value" id="vc-midstream-red">10-18%</span>
+                    </div>
+                </div>
+                <!-- Downstream -->
+                <div class="glass-panel valuechain-card">
+                    <div class="vc-header">
+                        <div class="vc-icon vc-icon-downstream">🏗️</div>
+                        <div>
+                            <h3 class="vc-title">Downstream</h3>
+                            <p class="vc-subtitle">Refining & Distribution</p>
+                        </div>
+                    </div>
+                    <div class="vc-emissions-bar">
+                        <div class="vc-bar-track">
+                            <div class="vc-bar-fill vc-bar-gold" id="vc-downstream-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="vc-pct" id="vc-downstream-pct">0%</span>
+                    </div>
+                    <div class="vc-value" id="vc-downstream-val">— MT CO₂</div>
+                    <div class="vc-details">
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-gold"></span> FCC & Hydrocracking</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-gold"></span> H₂ Production</div>
+                        <div class="vc-detail-item"><span class="vc-dot vc-dot-gold"></span> Utilities & Power</div>
+                    </div>
+                    <div class="vc-reduction">
+                        <span class="vc-reduction-label">Reduction Potential</span>
+                        <span class="vc-reduction-value" id="vc-downstream-red">20-35%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Operational Performance Assurance -->
+        <section id="ops-performance-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-green">PERFORMANCE</div>
+                <h2>Operational Performance Assurance</h2>
+                <span class="section-tag">Emissions ↓ without Production ↓</span>
+            </div>
+            <div class="glass-panel ops-panel">
+                <div class="ops-message">
+                    <div class="ops-message-icon">✅</div>
+                    <div class="ops-message-text">
+                        Carbon management strategies are designed to maintain or improve operational throughput.
+                        All CIME recommendations ensure <strong>zero production compromise</strong>.
+                    </div>
+                </div>
+                <div class="ops-metrics-grid">
+                    <div class="ops-metric-card">
+                        <div class="ops-metric-icon">🛢️</div>
+                        <div class="ops-metric-label">Crude Throughput</div>
+                        <div class="ops-metric-value" id="ops-throughput">15.2 MMTPA</div>
+                        <div class="ops-metric-change ops-change-pos" id="ops-throughput-change">▲ Maintained</div>
+                        <div class="ops-mini-bar">
+                            <div class="ops-mini-fill ops-fill-green" style="width: 96%"></div>
+                        </div>
+                        <div class="ops-mini-label">96% Capacity Utilization</div>
+                    </div>
+                    <div class="ops-metric-card">
+                        <div class="ops-metric-icon">⚡</div>
+                        <div class="ops-metric-label">Energy Efficiency</div>
+                        <div class="ops-metric-value" id="ops-efficiency">87.4 EII</div>
+                        <div class="ops-metric-change ops-change-pos" id="ops-efficiency-change">▲ +2.1% Improved</div>
+                        <div class="ops-mini-bar">
+                            <div class="ops-mini-fill ops-fill-cyan" style="width: 87%"></div>
+                        </div>
+                        <div class="ops-mini-label">Energy Intensity Index</div>
+                    </div>
+                    <div class="ops-metric-card">
+                        <div class="ops-metric-icon">📉</div>
+                        <div class="ops-metric-label">Carbon Intensity</div>
+                        <div class="ops-metric-value" id="ops-carbon-intensity">—</div>
+                        <div class="ops-metric-change ops-change-pos" id="ops-ci-change">▼ Reduced</div>
+                        <div class="ops-mini-bar">
+                            <div class="ops-mini-fill ops-fill-gold" id="ops-ci-bar" style="width: 50%"></div>
+                        </div>
+                        <div class="ops-mini-label">MT CO₂ per unit output</div>
+                    </div>
+                    <div class="ops-metric-card">
+                        <div class="ops-metric-icon">🔧</div>
+                        <div class="ops-metric-label">Equipment Uptime</div>
+                        <div class="ops-metric-value" id="ops-uptime">98.7%</div>
+                        <div class="ops-metric-change ops-change-pos" id="ops-uptime-change">▲ On Target</div>
+                        <div class="ops-mini-bar">
+                            <div class="ops-mini-fill ops-fill-green" style="width: 98.7%"></div>
+                        </div>
+                        <div class="ops-mini-label">Post-CCUS Integration</div>
+                    </div>
+                </div>
+                <div class="ops-insight">
+                    <div class="ops-insight-icon">💡</div>
+                    <div class="ops-insight-text" id="ops-insight-text">
+                        Run the CO₂ prediction model to see how carbon management impacts operational KPIs.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financial Impact Panel -->
+        <section id="financial-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-green">FINANCE</div>
+                <h2>Financial Impact Estimator</h2>
+                <span class="section-tag">Dynamic Simulation</span>
+            </div>
+            <div class="glass-panel financial-panel">
+                <div class="financial-controls financial-controls-3col">
+                    <div class="input-group">
+                        <label for="input-reduction">Emission Reduction Target (%)</label>
+                        <input type="range" id="input-reduction" min="1" max="50" value="10" class="range-slider">
+                        <div class="range-value" id="reduction-value">10%</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-carbon-tax">Carbon Tax / Price (₹ per ton CO₂)</label>
+                        <input type="range" id="input-carbon-tax" min="500" max="8000" value="2000" step="100"
+                            class="range-slider range-slider-gold">
+                        <div class="range-value range-value-gold" id="carbon-tax-value">₹ 2,000</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="input-base-emission">Base Annual Emission (MT CO₂)</label>
+                        <input type="number" id="input-base-emission" value="500" step="10" min="10">
+                    </div>
+                </div>
+                <!-- Break-even Analysis -->
+                <div class="breakeven-bar" id="breakeven-section">
+                    <div class="breakeven-header">
+                        <span class="breakeven-icon">⚖️</span>
+                        <span class="breakeven-title">Break-Even Analysis</span>
+                    </div>
+                    <div class="breakeven-grid">
+                        <div class="breakeven-item">
+                            <div class="breakeven-label">Carbon Tax Liability</div>
+                            <div class="breakeven-value breakeven-neg" id="breakeven-liability">₹ 0 Crore</div>
+                        </div>
+                        <div class="breakeven-item">
+                            <div class="breakeven-label">Credit Revenue</div>
+                            <div class="breakeven-value breakeven-pos" id="breakeven-revenue">₹ 0 Crore</div>
+                        </div>
+                        <div class="breakeven-item">
+                            <div class="breakeven-label">Net Position</div>
+                            <div class="breakeven-value" id="breakeven-net">₹ 0 Crore</div>
+                        </div>
+                        <div class="breakeven-item">
+                            <div class="breakeven-label">Break-Even Reduction</div>
+                            <div class="breakeven-value breakeven-pct" id="breakeven-pct">0%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="financial-cards">
+                    <div class="financial-card">
+                        <div class="fin-icon">💰</div>
+                        <div class="fin-label">Estimated Annual Savings</div>
+                        <div class="fin-value" id="fin-savings">₹ 0 Crore</div>
+                        <div class="fin-sub">Based on carbon pricing & operational efficiency</div>
+                    </div>
+                    <div class="financial-card">
+                        <div class="fin-icon">📈</div>
+                        <div class="fin-label">Carbon Credit Potential</div>
+                        <div class="fin-value" id="fin-credits">₹ 0 Crore</div>
+                        <div class="fin-sub">International carbon credit market estimate</div>
+                    </div>
+                    <div class="financial-card">
+                        <div class="fin-icon">🏭</div>
+                        <div class="fin-label">Emission Reduction</div>
+                        <div class="fin-value" id="fin-reduction">0 MT CO₂</div>
+                        <div class="fin-sub">Annual reduction from baseline</div>
+                    </div>
+                    <div class="financial-card">
+                        <div class="fin-icon">🌱</div>
+                        <div class="fin-label">Total Economic Value</div>
+                        <div class="fin-value" id="fin-total">₹ 0 Crore</div>
+                        <div class="fin-sub">Combined savings + credit potential</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Consultant Insight Section -->
+        <section id="ai-insight-section" class="section">
+            <div class="section-header">
+                <div class="section-badge section-badge-purple">AI ENGINE</div>
+                <h2>AI Consultant Insight</h2>
+                <span class="section-tag section-tag-purple">Gemini LLM × Domain Intelligence</span>
+            </div>
+            <div class="glass-panel ai-panel">
+                <div class="ai-header">
+                    <div class="ai-avatar">
+                        <div class="ai-avatar-ring"></div>
+                        <div class="ai-avatar-core">🤖</div>
+                    </div>
+                    <div class="ai-header-text">
+                        <h3>CIME Decision Intelligence Engine</h3>
+                        <p>Powered by Google Gemini — Context-aware operational analysis based on live model outputs.
+                        </p>
+                    </div>
+                    <button class="btn-ai-generate" id="btn-generate-insight" onclick="generateAIInsight()">
+                        <span class="ai-btn-icon">⚡</span>
+                        <span class="ai-btn-text">Generate Analysis</span>
+                    </button>
+                </div>
+
+                <!-- Input context preview -->
+                <div class="ai-context-bar" id="ai-context-bar">
+                    <div class="ai-context-title">📊 Model Context Being Analyzed</div>
+                    <div class="ai-context-chips">
+                        <span class="ai-chip ai-chip-cyan" id="ai-chip-co2">CO₂: —</span>
+                        <span class="ai-chip ai-chip-green" id="ai-chip-methane">Methane: —</span>
+                        <span class="ai-chip ai-chip-purple" id="ai-chip-strategy">Strategy: —</span>
+                        <span class="ai-chip ai-chip-gold" id="ai-chip-value">Value: —</span>
+                        <span class="ai-chip ai-chip-red" id="ai-chip-risk">Risk: —</span>
+                    </div>
+                </div>
+
+                <!-- Loading state -->
+                <div class="ai-loading" id="ai-loading" style="display: none;">
+                    <div class="ai-loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="ai-loading-text">Gemini is analyzing operational data...</div>
+                </div>
+
+                <!-- Output -->
+                <div class="ai-output" id="ai-output">
+                    <div class="ai-placeholder">
+                        <div class="ai-placeholder-icon">🧠</div>
+                        <div class="ai-placeholder-text">Run all models, then click <strong>"Generate Analysis"</strong>
+                            to receive an AI-powered executive briefing on your operational carbon profile.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Explanation Section -->
+        <section id="explanation-section" class="section">
+            <div class="section-header">
+                <div class="section-badge">DOCUMENTATION</div>
+                <h2>Technical Architecture & ML Methodology</h2>
+                <span class="section-tag">Expandable</span>
+            </div>
+            <div class="accordion-container">
+                <div class="accordion-item">
+                    <button class="accordion-header" id="acc-xgb-btn">
+                        <span class="acc-icon">🧠</span>
+                        <span class="acc-title">XGBoost Regression — Formula & Concept</span>
+                        <span class="acc-arrow">▸</span>
+                    </button>
+                    <div class="accordion-body" id="acc-xgb-body">
+                        <div class="explanation-content">
+                            <p>XGBoost (Extreme Gradient Boosting) is an ensemble learning method that builds an
+                                additive model of weak decision tree learners. The prediction for CO₂ emissions is
+                                computed as:</p>
+                            <div class="formula-box formula-big">
+                                <code>ŷ = Σ fₖ(x), k = 1 to K</code>
+                            </div>
+                            <p>Where each <code>fₖ</code> represents a CART (Classification and Regression Tree) that
+                                maps input features to a real-valued score. The model minimizes a regularized objective:
+                            </p>
+                            <div class="formula-box formula-big">
+                                <code>Obj = Σ L(yᵢ, ŷᵢ) + Σ Ω(fₖ)</code>
+                            </div>
+                            <p><strong>L</strong> is the loss function (MSE for regression) and <strong>Ω</strong> is
+                                the regularization term that penalizes model complexity, preventing overfitting.</p>
+                            <ul>
+                                <li><strong>Features:</strong> Oil CO₂, Gas CO₂, Flaring CO₂, Energy Consumption, GDP
+                                </li>
+                                <li><strong>Target:</strong> Total CO₂ Emissions</li>
+                                <li><strong>R² Score:</strong> 0.989 — explains 98.9% of variance</li>
+                                <li><strong>RMSE:</strong> 140.98 MT — average prediction error</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header" id="acc-if-btn">
+                        <span class="acc-icon">🚨</span>
+                        <span class="acc-title">Isolation Forest — Anomaly Detection Mechanism</span>
+                        <span class="acc-arrow">▸</span>
+                    </button>
+                    <div class="accordion-body" id="acc-if-body">
+                        <div class="explanation-content">
+                            <p>Isolation Forest is an unsupervised anomaly detection algorithm based on the principle
+                                that <strong>anomalies are few and different</strong>. The algorithm works by:</p>
+                            <ol>
+                                <li><strong>Random Partitioning:</strong> Randomly selecting a feature and a split value
+                                    to partition data recursively, building isolation trees (iTrees).</li>
+                                <li><strong>Path Length Measurement:</strong> Measuring the number of splits required to
+                                    isolate each observation.</li>
+                                <li><strong>Anomaly Scoring:</strong> Observations with shorter average path lengths
+                                    across all trees are more likely anomalies.</li>
+                            </ol>
+                            <div class="formula-box formula-big">
+                                <code>s(x, n) = 2^(-E(h(x)) / c(n))</code>
+                            </div>
+                            <p>Where <code>E(h(x))</code> is the average path length for observation x, and
+                                <code>c(n)</code> is the average path length of unsuccessful searches in a Binary Search
+                                Tree.
+                            </p>
+                            <ul>
+                                <li>Score close to 1 → <strong>Anomaly</strong></li>
+                                <li>Score close to 0.5 → <strong>Normal</strong></li>
+                                <li>Score below 0.5 → clearly normal</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header" id="acc-rf-btn">
+                        <span class="acc-icon">💰</span>
+                        <span class="acc-title">Random Forest — Classification Decision Process</span>
+                        <span class="acc-arrow">▸</span>
+                    </button>
+                    <div class="accordion-body" id="acc-rf-body">
+                        <div class="explanation-content">
+                            <p>Random Forest is an ensemble learning method that constructs multiple decision trees
+                                during training and outputs the <strong>mode of classes</strong> (majority vote) for
+                                classification tasks.</p>
+                            <div class="formula-box formula-big">
+                                <code>ŷ = mode{T₁(x), T₂(x), ..., Tₙ(x)}</code>
+                            </div>
+                            <p>Each tree Tᵢ is trained on a bootstrap sample of the data with a random subset of
+                                features at each split (bagging + feature randomness), which reduces variance and
+                                prevents overfitting.</p>
+                            <h4>Carbon Utilization Strategies:</h4>
+                            <ul>
+                                <li><strong>EOR (Enhanced Oil Recovery):</strong> Injecting captured CO₂ into oil
+                                    reservoirs to boost production while sequestering carbon.</li>
+                                <li><strong>Methanol Production:</strong> Converting CO₂ with hydrogen into methanol, a
+                                    versatile chemical feedstock and fuel.</li>
+                                <li><strong>Urea Synthesis:</strong> Using CO₂ with ammonia to produce urea fertilizer —
+                                    one of the largest CO₂ utilization pathways globally.</li>
+                                <li><strong>Carbon Credit Trading:</strong> Verified emission reductions can be
+                                    monetized through international carbon markets.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header" id="acc-ai-btn">
+                        <span class="acc-icon">🌍</span>
+                        <span class="acc-title">Why AI Improves Petroleum Carbon Management</span>
+                        <span class="acc-arrow">▸</span>
+                    </button>
+                    <div class="accordion-body" id="acc-ai-body">
+                        <div class="explanation-content">
+                            <p>Artificial Intelligence transforms petroleum carbon management through several key
+                                capabilities:</p>
+                            <ol>
+                                <li><strong>Predictive Accuracy:</strong> ML models like XGBoost capture complex
+                                    non-linear relationships between economic activity, energy consumption, and
+                                    emissions that traditional linear models miss.</li>
+                                <li><strong>Real-Time Anomaly Detection:</strong> Isolation Forest enables continuous
+                                    methane leak monitoring without labeled training data, crucial for early-warning
+                                    systems in remote pipeline infrastructure.</li>
+                                <li><strong>Optimal Decision Making:</strong> Random Forest classifiers can recommend
+                                    the most economically viable carbon utilization strategy based on current emission
+                                    profiles and market conditions.</li>
+                                <li><strong>Scalability:</strong> AI models can process millions of sensor readings
+                                    across distributed operations, providing enterprise-wide carbon intelligence.</li>
+                                <li><strong>Regulatory Compliance:</strong> Automated emission tracking and prediction
+                                    helps PSUs meet evolving environmental regulations and ESG reporting requirements.
+                                </li>
+                            </ol>
+                            <p>By integrating these three models into a unified platform, CIME enables petroleum
+                                organizations to <strong>transition from reactive emission reporting to proactive carbon
+                                    monetization</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header" id="acc-ccus-btn">
+                    <span class="acc-icon">🏭</span>
+                    <span class="acc-title">CCUS Technology Pipeline — Capture, Transport &amp; Utilization</span>
+                    <span class="acc-arrow">▸</span>
+                </button>
+                <div class="accordion-body" id="acc-ccus-body">
+                    <div class="explanation-content">
+                        <p>Carbon Capture, Utilization, and Storage (CCUS) is the backbone of CIME's "Emission to
+                            Utilization" strategy. The complete CCUS value chain implemented in our framework:</p>
+                        <h4>1. Capture Technologies</h4>
+                        <ul>
+                            <li><strong>Post-Combustion (Amine Scrubbing):</strong> MEA/MDEA-based absorption captures
+                                85-95% CO&#8322; from refinery flue gases. Applicable to FCC units, hydrogen plants, and
+                                power generation in ONGC/IOCL refineries.</li>
+                            <li><strong>Pre-Combustion (IGCC):</strong> Integrated Gasification Combined Cycle converts
+                                fuel to syngas, enabling CO&#8322; separation before combustion &#8212; 90-95% capture
+                                rate.</li>
+                            <li><strong>Membrane Separation:</strong> Polymeric/ceramic membranes for natural gas
+                                processing at wellheads &#8212; particularly relevant for ONGC's offshore platforms.
+                            </li>
+                            <li><strong>Direct Air Capture (DAC):</strong> Emerging technology for dilute atmospheric
+                                CO&#8322; capture, applicable for achieving net-negative targets.</li>
+                        </ul>
+                        <h4>2. Transport &amp; Storage</h4>
+                        <ul>
+                            <li><strong>Pipeline Transport:</strong> Supercritical CO&#8322; at 100-150 bar via
+                                dedicated pipelines to injection sites. India's planned CO&#8322; pipeline network
+                                connecting Gujarat and Rajasthan refinery clusters.</li>
+                            <li><strong>Geological Sequestration:</strong> Deep saline aquifer injection (Deccan
+                                basalts, Cambay basin) with estimated Indian storage capacity of 500+ Gt CO&#8322;.</li>
+                            <li><strong>Enhanced Oil Recovery (EOR):</strong> CO&#8322; flooding in depleting reservoirs
+                                &#8212; ONGC's Ankleshwar and Mumbai High fields are prime candidates, with 5-15%
+                                incremental oil recovery.</li>
+                        </ul>
+                        <h4>3. Utilization Pathways (CIME Strategy Classifier)</h4>
+                        <ul>
+                            <li><strong>CO&#8322; &#8594; Methanol:</strong> Catalytic hydrogenation
+                                (Cu/ZnO/Al&#8322;O&#8323; catalyst) at 200-300&#176;C &#8212; viable at GAIL's LPG
+                                processing complexes.</li>
+                            <li><strong>CO&#8322; &#8594; Urea:</strong> Reaction with ammonia &#8212; India consumes 35
+                                MT/year urea, creating massive CO&#8322; demand.</li>
+                            <li><strong>CO&#8322; &#8594; Building Materials:</strong> Mineral carbonation for concrete
+                                curing &#8212; CO&#8322; reacts with Ca/Mg silicates to form stable carbonates.</li>
+                            <li><strong>Carbon Credits:</strong> Verified Carbon Standard (VCS), Gold Standard, or
+                                Indian Carbon Market (ICM) mechanisms for monetization.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header" id="acc-reg-btn">
+                    <span class="acc-icon">📋</span>
+                    <span class="acc-title">Indian Regulatory Framework &amp; Policy Alignment</span>
+                    <span class="acc-arrow">▸</span>
+                </button>
+                <div class="accordion-body" id="acc-reg-body">
+                    <div class="explanation-content">
+                        <p>CIME is designed to align with Indian environmental regulations and global climate
+                            commitments applicable to petroleum PSUs:</p>
+                        <h4>National Policy Framework</h4>
+                        <ul>
+                            <li><strong>India's NDC Targets (Paris Agreement):</strong> 45% reduction in emission
+                                intensity of GDP by 2030 (from 2005 levels) and net-zero by 2070. CIME's prediction
+                                engine directly tracks progress against these targets.</li>
+                            <li><strong>PAT Scheme (Perform, Achieve &amp; Trade):</strong> BEE's mechanism for
+                                designated consumers including refineries. CIME's financial module calculates ESCert
+                                potential for petroleum operations.</li>
+                            <li><strong>Indian Carbon Market (ICM):</strong> Energy Conservation (Amendment) Act 2022
+                                established India's compliance carbon market. CIME's Carbon Tax Sensitivity Slider
+                                models financial exposure under evolving carbon pricing.</li>
+                            <li><strong>CPCB Emission Standards:</strong> Central Pollution Control Board norms for
+                                refinery emissions. CIME's anomaly detection flags deviations from operational
+                                baselines.</li>
+                            <li><strong>MoEFCC Environmental Clearance:</strong> Ministry of Environment mandates EIA
+                                for petroleum operations &#8212; CIME provides AI-generated compliance documentation.
+                            </li>
+                        </ul>
+                        <h4>PSU-Specific Initiatives Referenced</h4>
+                        <ul>
+                            <li><strong>ONGC:</strong> CCS pilot at Ankleshwar (Gujarat), CO&#8322;-EOR at Gandhar field
+                                &#8212; 0.02 MT CO&#8322;/year injection target</li>
+                            <li><strong>IOCL:</strong> Bio-CCS at Mathura refinery, 2G ethanol plants using captured
+                                CO&#8322; for microalgae cultivation</li>
+                            <li><strong>GAIL:</strong> Methanol-from-CO&#8322; pilot at Vijaipur, aligned with NITI
+                                Aayog's Methanol Economy roadmap</li>
+                            <li><strong>BPCL/HPCL:</strong> Green hydrogen integration for CO&#8322; hydrogenation at
+                                Kochi and Visakhapatnam refineries</li>
+                        </ul>
+                        <h4>Data Sources</h4>
+                        <ul>
+                            <li><strong>Training Data:</strong> Our World in Data (OWID) &#8212; Global CO&#8322; and
+                                Greenhouse Gas Emissions dataset (1750-2023), filtered for India's petroleum sector</li>
+                            <li><strong>Validation:</strong> IEA World Energy Outlook 2024, MoPNG annual reports, and
+                                TERI Energy Data Directory</li>
+                            <li><strong>Financial Benchmarks:</strong> EU ETS spot prices, RBI inflation-adjusted carbon
+                                price projections, and CERC tariff orders</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="app-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <span class="footer-logo">CIME</span>
+                    <span class="footer-tagline">Carbon Intelligence & Monetization Engine</span>
+                </div>
+                <div class="footer-info">
+                    <span>AI-Powered Carbon Management Platform</span>
+                    <span class="footer-divider">|</span>
+                    <span>PetroFest 2026 — Thinkathon Case Study</span>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
